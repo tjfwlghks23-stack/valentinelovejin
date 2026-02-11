@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jinsil, Will You Be My Valentine?</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fast-dance {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(15px, -20px) rotate(20deg) scale(1.3); }
+            50% { transform: translate(-15px, 15px) rotate(-20deg) scale(1); }
+            75% { transform: translate(20px, 10px) rotate(15deg) scale(1.3); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        .animate-fast-dance {
+            animation: fast-dance 0.4s infinite linear;
+        }
+        body {
+            background-color: #fff1f2;
+            margin: 0;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+        @keyframes custom-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-bg-heart {
+            animation: custom-bounce 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [yesPressed, setYesPressed] = useState(false);
+            const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
+            const [isEscaping, setIsEscaping] = useState(false);
+            
+            // 구글 드라이브 이미지를 직접 표시하기 위한 다이렉트 링크 형식으로 변환했어
+            const valentineImage = "https://lh3.googleusercontent.com/d/1Bck54UoAFAQiVjziAfDvPLlaYy0MtHRk";
+
+            const handleImageError = (e) => {
+                console.error("이미지 로드 실패");
+                e.target.style.display = 'none';
+                e.target.parentNode.innerHTML = '<div class="text-7xl">💐</div>';
+            };
+
+            const moveButton = () => {
+                const buttonWidth = 100;
+                const buttonHeight = 45;
+                const margin = 100;
+                
+                const maxX = window.innerWidth - buttonWidth - margin;
+                const maxY = window.innerHeight - buttonHeight - margin;
+                
+                const randomX = Math.max(margin, Math.floor(Math.random() * maxX));
+                const randomY = Math.max(margin, Math.floor(Math.random() * maxY));
+                
+                setNoButtonPos({ x: randomX, y: randomY });
+                if (!isEscaping) setIsEscaping(true);
+            };
+
+            const dancingDogs = [
+                { id: 1, left: '5%', top: '15%' },
+                { id: 2, left: '85%', top: '10%' },
+                { id: 3, left: '10%', top: '75%' },
+                { id: 4, left: '80%', top: '85%' },
+                { id: 5, left: '50%', top: '5%' },
+                { id: 6, left: '20%', top: '40%' },
+                { id: 7, left: '75%', top: '50%' },
+            ];
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden text-slate-800">
+                    {/* 배경 하트 효과 */}
+                    <div className="fixed inset-0 pointer-events-none opacity-20">
+                        {[...Array(12)].map((_, i) => (
+                            <div key={i} className="absolute animate-bg-heart" style={{
+                                left: `${Math.random() * 100}%`,
+                                top: `${Math.random() * 100}%`,
+                                fontSize: `${Math.random() * 20 + 20}px`,
+                                animationDelay: `${i * 0.5}s`
+                            }}>❤️</div>
+                        ))}
+                    </div>
+
+                    {/* 빠르게 춤추는 닥스훈트들 */}
+                    <div className="fixed inset-0 pointer-events-none z-0">
+                        {dancingDogs.map((dog) => (
+                            <div
+                                key={dog.id}
+                                className="absolute animate-fast-dance text-5xl"
+                                style={{
+                                    left: dog.left,
+                                    top: dog.top,
+                                    animationDelay: `${dog.id * 0.1}s`
+                                }}
+                            >
+                                {dog.id % 2 === 0 ? '🐕' : '🐶'}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-[3rem] shadow-2xl p-10 text-center z-10 border border-rose-100">
+                        {!yesPressed ? (
+                            <div className="animate-in fade-in duration-500">
+                                <div className="mb-8 flex flex-col items-center">
+                                    <div className="relative">
+                                        <div className="w-64 h-64 rounded-full overflow-hidden border-8 border-white shadow-2xl bg-rose-100 ring-4 ring-rose-50 flex items-center justify-center transition-transform hover:scale-105 duration-300">
+                                            <img 
+                                                src={valentineImage} 
+                                                alt="Valentine Proposal" 
+                                                className="w-full h-full object-cover"
+                                                onError={handleImageError}
+                                            />
+                                        </div>
+                                        <div className="absolute -top-2 -left-2 bg-white rounded-full p-3 shadow-lg">
+                                            <span className="text-3xl">💝</span>
+                                        </div>
+                                        <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg">
+                                            <span className="text-3xl animate-spin inline-block">✨</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <h1 className="text-2xl font-bold text-rose-600 mb-2 tracking-tight">
+                                    Jinsil, will you be my Valentine?
+                                </h1>
+                                <p className="text-gray-400 mb-10 text-lg font-medium italic">
+                                    Please accept
+                                </p>
+
+                                <div className="flex flex-col sm:flex-row gap-6 items-center justify-center min-h-[120px] relative">
+                                    <button
+                                        className="bg-rose-500 hover:bg-rose-600 text-white font-bold py-4 px-14 rounded-full shadow-lg transition-all transform active:scale-90 hover:scale-105 z-20 text-xl"
+                                        onClick={() => setYesPressed(true)}
+                                    >
+                                        Yes
+                                    </button>
+                                    
+                                    <button
+                                        onMouseEnter={moveButton}
+                                        onClick={moveButton}
+                                        className={`bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold py-3 px-10 rounded-full transition-all duration-300 ease-out whitespace-nowrap ${isEscaping ? 'fixed' : 'relative'} z-50 shadow-md`}
+                                        style={isEscaping ? {
+                                            left: `${noButtonPos.x}px`,
+                                            top: `${noButtonPos.y}px`,
+                                            transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
+                                        } : {}}
+                                    >
+                                        No
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="animate-in fade-in zoom-in duration-700">
+                                <div className="mb-8 flex justify-center">
+                                    <div className="relative w-40 h-40">
+                                        <img 
+                                            src={valentineImage} 
+                                            alt="Happy Valentine" 
+                                            className="w-full h-full object-cover rounded-full border-4 border-rose-300 shadow-xl"
+                                            onError={handleImageError}
+                                        />
+                                        <div className="absolute inset-0 flex items-center justify-center">
+                                            <div className="w-24 h-24 bg-rose-500/30 rounded-full animate-ping"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h1 className="text-4xl font-black text-rose-600 mb-6 drop-shadow-md">
+                                    I knew it! Love you! ❤️
+                                </h1>
+                                
+                                <div className="space-y-4 text-left bg-rose-50/50 p-8 rounded-3xl border border-rose-100 mb-8 shadow-inner">
+                                    <div className="flex items-center gap-4 text-rose-700">
+                                        <span className="text-2xl">📅</span>
+                                        <span className="font-bold text-lg">Saturday, Feb 14, 2026</span>
+                                    </div>
+                                    <div className="flex items-center gap-4 text-rose-700">
+                                        <span className="text-2xl">⚡</span>
+                                        <span className="font-bold text-lg uppercase tracking-tight">let's do something fun!</span>
+                                    </div>
+                                </div>
+
+                                <p className="text-gray-700 font-medium italic mb-10 text-base leading-relaxed px-2">
+                                    "Every day is Valentine's Day when I'm with you. I'll make this day unforgettable for you!"
+                                </p>
+
+                                <button 
+                                    onClick={() => setYesPressed(false)}
+                                    className="text-sm text-rose-300 hover:text-rose-500 font-bold underline"
+                                >
+                                    Go Back
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    <footer className="fixed bottom-6 text-rose-300 text-xs font-bold uppercase tracking-[0.2em] opacity-80">
+                        Created with love for Jinsil
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
